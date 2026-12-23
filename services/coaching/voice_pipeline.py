@@ -1,5 +1,6 @@
 import time
 import streamlit as st
+from groq import RateLimitError
 
 
 class VoicePipeline:
@@ -78,12 +79,41 @@ class VoicePipeline:
             if now - self.last_spoken_at < 5:
                 return None
 
-        text = self.llm.give_feedback(event, issue)
-        voice = self.tts.speak(text)
+        self.last_spoken_at = now        
 
-        self.last_spoken_at = now 
+        try:
+            text = self.llm.give_feedback(event, issue)
 
-        return voice, text
+        except RateLimitError as e:
+            print(f"Groq Rate Limit Error: {e}")
+
+            fallback_messages = {
+                "workout_started": "Let's go! Focus on your form and keep that energy high.",
+                "set_completed": "Great work! Take a breath and get ready for the next set.",
+                "workout_completed": "Excellent work! You completed your workout. Keep it up!"
+            }
+
+            text = fallback_messages.get(event)
+
+            if not text and issue:
+                text = "Please focus on your form and perform the movement correctly."
+
+            if not text:
+                return None
+
+        except Exception as e:
+            print(f"Coach Error: {e}")
+            return None
+
+        try:
+            voice = self.tts.speak(text)
+            return voice, text
+
+        except Exception as e:
+            print(f"TTS Error: {e}")
+            return None
+
+        
 
 def autoplay_audio(audio_bytes):
     if not audio_bytes:
