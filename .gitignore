@@ -1,0 +1,14 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Python environment
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local database
+data.db
+
+# Large MediaPipe models
+ml_models/pose_landmarker_full.task
