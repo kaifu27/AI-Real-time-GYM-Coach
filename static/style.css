@@ -1,3 +1,11 @@
+/* Hide Streamlit header, menu and footer */
+#MainMenu,
+header,
+footer {
+    visibility: hidden;
+}
+
+
 /* Global Theme */
 
 .stApp{
